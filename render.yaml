@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: studio-rb
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app --workers 2 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DATABASE_URL        # connection string do Supabase (Session pooler) — cole no painel do Render
+        sync: false
+      - key: STUDIO_ADMIN_EMAIL  # só cria a conta na 1ª vez, quando o banco está vazio
+        sync: false
+      - key: STUDIO_ADMIN_PASSWORD
+        sync: false
+      - key: STUDIO_ADMIN_NAME
+        value: Proprietária
+      - key: SECRET_KEY          # texto longo e aleatório; gere no painel
+        generateValue: true

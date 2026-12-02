@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Entrar — Studio RB{% endblock %}
+{% block bodyclass %}auth-page{% endblock %}
+{% block body %}
+<main class="auth-card">
+  <div class="logo-mark">RB</div>
+  <p class="eyebrow">Studio RB</p>
+  <h1 class="serif">Bem-vinda de volta</h1>
+  <p class="muted">Acesse o painel para gerenciar o studio.</p>
+
+  <form id="login-form" novalidate>
+    <label class="field"><span>E-mail</span>
+      <input type="email" name="email" autocomplete="username" required placeholder="voce@exemplo.com"></label>
+    <label class="field"><span>Senha</span>
+      <div class="pw-wrap">
+        <input type="password" name="password" autocomplete="current-password" required placeholder="Sua senha">
+        <button type="button" class="pw-toggle" aria-label="Mostrar senha" data-toggle-pw>👁</button>
+      </div></label>
+    <label class="check"><input type="checkbox" name="remember" checked> Manter conectada por 30 dias</label>
+    <p class="form-error" id="login-error" role="alert" hidden></p>
+    <button class="btn primary block" type="submit">Entrar</button>
+    <button class="link-btn" type="button" id="forgot-open">Esqueci minha senha</button>
+  </form>
+
+  <form id="forgot-form" novalidate hidden>
+    <p class="muted">Informe seu e-mail. Enviaremos um link para criar uma nova senha.</p>
+    <label class="field"><span>E-mail</span>
+      <input type="email" name="email" autocomplete="username" required></label>
+    <p class="form-error" id="forgot-msg" role="alert" hidden></p>
+    <button class="btn primary block" type="submit">Enviar link</button>
+    <button class="link-btn" type="button" id="forgot-close">Voltar ao login</button>
+  </form>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/login.js') }}"></script>{% endblock %}

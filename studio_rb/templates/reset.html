@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Nova senha — Studio RB{% endblock %}
+{% block bodyclass %}auth-page{% endblock %}
+{% block body %}
+<main class="auth-card">
+  <div class="logo-mark">RB</div>
+  <p class="eyebrow">Studio RB</p>
+  <h1 class="serif">Criar nova senha</h1>
+  <p class="muted">Mínimo de 8 caracteres, com letras e números.</p>
+  <form id="reset-form" novalidate>
+    <label class="field"><span>Nova senha</span>
+      <div class="pw-wrap"><input type="password" name="password" autocomplete="new-password" required>
+        <button type="button" class="pw-toggle" aria-label="Mostrar senha" data-toggle-pw>👁</button></div></label>
+    <label class="field"><span>Repita a senha</span>
+      <input type="password" name="password2" autocomplete="new-password" required></label>
+    <p class="form-error" id="reset-error" role="alert" hidden></p>
+    <button class="btn primary block" type="submit">Salvar nova senha</button>
+    <a class="link-btn" href="/login">Voltar ao login</a>
+  </form>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/login.js') }}"></script>{% endblock %}

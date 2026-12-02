@@ -1,0 +1,5 @@
+Flask>=3.0
+Pillow>=10.0
+tzdata
+psycopg[binary]>=3.2
+gunicorn>=22.0; sys_platform != "win32"

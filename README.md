@@ -1,49 +1,43 @@
-# Studio RB — Agenda e Financeiro (v2)
+# Studio RB — sistema de gestão
 
-Sistema privado de gestão para a proprietária do Studio RB. A aplicação usa Node.js 20+, Express e PostgreSQL. Os dados de negócio são persistidos no PostgreSQL; as sessões também usam armazenamento PostgreSQL.
+Flask + SQLite (WAL) persistente, login com sessão, CSRF, limite de tentativas e histórico de alterações.
+Valores em centavos; datas no fuso America/Sao_Paulo; exibição em pt-BR e R$ 0,00.
 
-## Funcionalidades incluídas
+## Rodar
+    pip install -r requirements.txt
+    export STUDIO_ADMIN_EMAIL=seu@email.com STUDIO_ADMIN_PASSWORD='SuaSenha123'   # só cria a usuária se o banco estiver vazio
+    python run.py                      # desenvolvimento (http://localhost:5000)
+    gunicorn run:app --workers 2 --threads 4   # produção
 
-- Login privado configurado por variáveis de ambiente, hash de senha scrypt, limitação de tentativas e sessão HTTP-only.
-- Dashboard com pendentes, confirmados, atendimentos do dia, total mensal e próximos agendamentos.
-- Agenda mensal com criação, edição, consulta e cancelamento preservando o registro.
-- Status pendente, confirmado, concluído e cancelado.
-- Cadastro e edição de procedimentos com descrição, URL de imagem, preço, manutenção, duração, duração de manutenção e ativação/desativação.
-- Cadastro de clientes e vínculo automático ao agendamento quando há telefone.
-- Financeiro mensal, trimestral e anual. O período usa a data de conclusão no fuso `America/Sao_Paulo`; o valor contabilizado é o valor recebido registrado no atendimento concluído.
-- Snapshot do nome do procedimento e do preço no agendamento: alterações futuras no catálogo não reescrevem atendimentos anteriores.
-- Valores monetários armazenados em centavos.
+Sem as variáveis acima: `python manage.py create-user "Nome" email@exemplo.com`.
+Esqueceu a senha: tela “Esqueci minha senha” ou `python manage.py reset-password email`.
 
-## Configuração local
+## Publicar: GitHub + Render + Supabase
+O banco é escolhido pela variável `DATABASE_URL`: com ela usa PostgreSQL (Supabase); sem ela usa SQLite local
+(`instance/studio_rb.db`). No PostgreSQL as tabelas são criadas sozinhas na primeira inicialização e as fotos
+dos procedimentos ficam dentro do banco, então nada depende de disco do servidor.
 
-1. Instale Node.js 20+ e tenha um PostgreSQL disponível.
-2. Copie `.env.example` para `.env` e configure `DATABASE_URL`, `SESSION_SECRET`, `OWNER_USERNAME`, `OWNER_PASSWORD_HASH` e `COOKIE_SECURE`.
-3. Gere o hash de senha com `node hash-password.js "uma-senha-forte-com-10-ou-mais"` e copie o resultado para `OWNER_PASSWORD_HASH`.
-4. Execute `npm install`.
-5. Execute `npm start` e acesse `/login`.
+1. **Supabase**: crie o projeto (guarde a senha do banco). Em *Connect*, copie a string **Session pooler**
+   (porta 5432, host `...pooler.supabase.com`, usuário `postgres.SEUPROJETO`). O Render só tem IPv4, por isso
+   não use a "Direct connection". Se a senha tiver símbolos (`@ : / # %`), troque-os pelo código URL
+   (`@` vira `%40`).
+2. **GitHub**: repositório **privado** com o conteúdo desta pasta (a pasta `instance/` já é ignorada).
+3. **Render**: *New → Web Service* ligado ao repositório (ou *Blueprint*, que lê o `render.yaml`).
+   Build: `pip install -r requirements.txt`. Start: `gunicorn run:app --workers 2 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT`.
+   Variáveis: `DATABASE_URL`, `STUDIO_ADMIN_EMAIL`, `STUDIO_ADMIN_PASSWORD` (forte), `SECRET_KEY` (aleatória e fixa),
+   `COOKIE_SECURE=1`, `TRUST_PROXY=1`, `PYTHON_VERSION=3.12.8`, `BASE_URL=https://seu-app.onrender.com`.
+4. Abra o endereço do Render e entre. A conta só é criada se o banco estiver vazio.
 
-Na primeira inicialização, as tabelas e migrações compatíveis com a estrutura anterior são criadas/aplicadas automaticamente.
+Observações: no plano grátis do Render o site "dorme" após alguns minutos sem acesso (o primeiro acesso demora ~1 min);
+os dados não se perdem porque estão no Supabase. Backups: painel do Supabase. E-mail de recuperação de senha:
+`SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM` (sem SMTP, o link vai para o log do servidor).
+Variáveis extras: `STUDIO_DATA_DIR` (pasta do SQLite local), `SECRET_KEY`.
 
-## Publicação no Render
+## Regras de negócio
+- Só `status = completed` entra no financeiro, pela **data de conclusão** (`completed_date`).
+- Conclusão atômica (UPDATE condicional): um atendimento nunca é contabilizado duas vezes.
+- Preço/nome/duração são copiados para o agendamento: alterar o procedimento não muda o histórico.
+- Excluir procedimento com histórico apenas o arquiva. Cancelados permanecem no histórico sem faturar.
 
-- Crie um serviço Web Node e um PostgreSQL persistente.
-- Configure `DATABASE_URL` com a URL interna do banco quando disponíveis no mesmo workspace/região.
-- Configure `SESSION_SECRET` com valor aleatório forte, `OWNER_USERNAME`, `OWNER_PASSWORD_HASH`, `COOKIE_SECURE=true` e `NODE_ENV=production`.
-- Build command: `npm install`.
-- Start command: `npm start`.
-- Não publique `.env`, senhas, hashes ou URLs privadas do banco.
-
-## Verificações
-
-Execute `npm run check` para validar a sintaxe dos arquivos JavaScript.
-
-## Limitações que ainda exigem configuração/implementação
-
-- A recuperação de senha por e-mail não está ativada: requer provedor de e-mail e fluxo de token de redefinição. Não há botão de recuperação falso na tela.
-- A imagem do procedimento é cadastrada por URL HTTPS; upload direto de arquivo requer armazenamento de objetos (por exemplo, S3/Cloudinary) e configuração das credenciais.
-- O projeto não foi conectado ao banco de produção nem teve testes de ponta a ponta executados neste ambiente. Antes de publicar, valide com um banco PostgreSQL de homologação e faça backup da base anterior.
-- O histórico de alterações administrativas detalhado/auditoria por campo ainda não foi implementado.
-
-## Segurança operacional
-
-Use HTTPS, segredo de sessão aleatório, credenciais fora do repositório e backups automáticos do PostgreSQL. A autenticação atual é de uma única proprietária, conforme o escopo inicial.
+## Testes
+    python -m pytest -q tests

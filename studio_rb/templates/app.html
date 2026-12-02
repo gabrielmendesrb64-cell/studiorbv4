@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block bodyclass %}app-page{% endblock %}
+{% block body %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="logo-mark sm">RB</div><div><b class="serif" id="brand-name">Studio RB</b><small>Gestão do studio</small></div></div>
+    <nav id="nav">
+      <a href="#/dashboard" data-route="dashboard"><i>◈</i>Dashboard</a>
+      <a href="#/agendamentos" data-route="agendamentos"><i>◷</i>Agendamentos</a>
+      <a href="#/procedimentos" data-route="procedimentos"><i>✦</i>Procedimentos</a>
+      <a href="#/clientes" data-route="clientes"><i>♡</i>Clientes</a>
+      <a href="#/financeiro" data-route="financeiro"><i>＄</i>Financeiro</a>
+      <a href="#/configuracoes" data-route="configuracoes"><i>⚙</i>Configurações</a>
+    </nav>
+    <button class="nav-logout" id="logout"><i>⎋</i>Sair</button>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="content">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Abrir menu">☰</button>
+      <span class="serif topbar-title" id="topbar-title">Studio RB</span>
+      <span class="who muted" id="who"></span>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div id="modal-root"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/app.js') }}"></script>{% endblock %}
